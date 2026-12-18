@@ -1,0 +1,48 @@
+FactorLLM-Benchmark
+Copyright 2026 AlphaEnd Labs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party code
+-------------------------------------------------------------------------------
+
+QuantaAlpha
+https://github.com/QuantaAlpha/QuantaAlpha
+
+The Qlib backtest under factorllm_benchmark/backtest/ is adapted from QuantaAlpha
+(upstream commit b7ceb27b1001261d7a95b209a963664ae1f8ab23). These files are
+derived from it and have been modified:
+
+  factorllm_benchmark/backtest/factor_loader.py            <- quantaalpha/backtest/factor_loader.py
+  factorllm_benchmark/backtest/custom_factor_calculator.py <- quantaalpha/backtest/custom_factor_calculator.py
+  factorllm_benchmark/backtest/runner.py                   <- quantaalpha/backtest/runner.py
+
+See docs/CODE_PROVENANCE.md for how the origin of each file was determined.
+
+QuantaAlpha declares the MIT License (the "License :: OSI Approved :: MIT
+License" classifier in its pyproject.toml and the license badge of its README)
+but, at the time of writing, does not ship a LICENSE file naming a copyright
+holder. The MIT License text below applies to the portions derived from it.
+
+    MIT License
+
+    Copyright (c) QuantaAlpha contributors
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.

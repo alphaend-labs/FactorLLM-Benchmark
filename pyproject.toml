@@ -1,0 +1,100 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = [
+  # >=77 for the SPDX `license` expression and `license-files` (PEP 639).
+  "setuptools>=77",
+  "wheel",
+]
+
+[project]
+# The distribution, the package directory and the script share one name
+# (`factorllm-benchmark` / `factorllm_benchmark`); rename them together.
+name = "factorllm-benchmark"
+version = "1.0.0"
+description = "FactorLLM-Benchmark: evaluation suite for LLM-based quantitative factor mining"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = [
+  "Quantitative Finance",
+  "Factor Mining",
+  "Large Language Models",
+  "Benchmark",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+requires-python = ">=3.11.5,<3.13"
+dependencies = [
+  "openai>=1.30.0",
+  "openpyxl>=3.1.0",
+  "python-dotenv>=1.0.0",
+  "pandas>=1.5.0",
+  "numpy>=1.21.0",
+  "pyyaml>=6.0",
+  "pyparsing>=3.0.0",
+  "scipy>=1.7.0",
+  "joblib>=1.1.0",
+  "polars>=0.20.0",
+  # scripts/download_qlib_data.py
+  "huggingface_hub>=0.23.0",
+  "requests>=2.28.0",
+  "tqdm>=4.65.0",
+]
+
+[project.optional-dependencies]
+# Hard profitability backtest. Not needed with --skip-backtest.
+backtest = [
+  # Factor values for the backtest (qlib_formula_v1 source profile). Pinned to a
+  # commit so a rerun computes the same values; bump it on purpose.
+  "factor-kernel @ git+https://github.com/alphaend-labs/alpha-kernel@e83286ad1bae2cb42f59646ba410f0fc1c1c6a7c#subdirectory=packages/factor-kernel",
+  "pyqlib>=0.9.7",
+  # qlib imports pkg_resources at runtime; setuptools 81 removed it.
+  "setuptools<81",
+]
+# Local open-source weights (backend: local). Install a torch build that
+# matches your CUDA version.
+local = [
+  "torch>=2.0.0",
+  "transformers>=4.40.0",
+  "accelerate>=0.27.0",
+  "modelscope>=1.11.0",
+  "sentencepiece>=0.1.99",
+  "protobuf>=3.20.0",
+]
+
+[dependency-groups]
+dev = [
+  "pre-commit>=4.0",
+  "pytest>=8.0",
+  # Same version as the ruff hook in .pre-commit-config.yaml.
+  "ruff==0.15.12",
+]
+
+[project.scripts]
+factorllm-benchmark = "factorllm_benchmark.cli:main"
+
+[project.urls]
+homepage = "https://github.com/alphaend-labs/factorllm-benchmark"
+issue = "https://github.com/alphaend-labs/factorllm-benchmark/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["factorllm_benchmark*"]
+
+[tool.pytest.ini_options]
+# Smoke tests need local weights / Qlib data; run them with `python -m tests.smoke_test_*`.
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts put the project root on sys.path before importing the package, so
+# they also run without an install.
+"scripts/*" = ["E402"]
+"tests/*" = ["E402"]

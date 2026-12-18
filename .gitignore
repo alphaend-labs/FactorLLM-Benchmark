@@ -1,0 +1,23 @@
+.env
+help/
+tracing.md
+.venv/
+venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+logs/
+data/cache/
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Runtime directories (created by scripts/setup_workspace.py, never committed)
+/outputs/
+/.qlib/
+/open_source_models/

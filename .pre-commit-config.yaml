@@ -1,0 +1,22 @@
+exclude: '^data/'
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        # Two trailing spaces are a hard line break in Markdown; keep them.
+        args: [--markdown-linebreak-ext=md]
+        # Prompt text is part of the benchmark: whitespace inside the prompt
+        # strings changes what the models are asked. (ruff format leaves string
+        # contents alone, so the ruff hooks still run on prompts/.)
+        exclude: '^factorllm_benchmark/prompts/'
+      - id: end-of-file-fixer
+        exclude: '^factorllm_benchmark/prompts/'
+      - id: check-yaml
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.12
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format

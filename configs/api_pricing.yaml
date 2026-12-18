@@ -1,0 +1,37 @@
+# Official list prices for cost estimates in experiment summaries (cache-miss input).
+# Bailian: https://help.aliyun.com/zh/model-studio/model-pricing
+# DeepSeek: https://api-docs.deepseek.com/quick_start/pricing (USD)
+
+fx_usd_to_cny: 7.25  # display-only conversion for DeepSeek USD list prices
+
+bailian:
+  currency: CNY
+  per_million_tokens:
+    qwen3.7-max:
+      input: 12.0
+      output: 36.0
+    qwen3.8-max:
+      input: 12.0
+      output: 36.0
+    qwen-max:
+      input: 2.4
+      output: 9.6
+    qwen-plus:
+      input: 0.8
+      output: 2.0
+    kimi-k3:
+      input: 0.8
+      output: 2.0
+    kimi/kimi-k3:
+      input: 0.8
+      output: 2.0
+
+deepseek:
+  currency: USD
+  per_million_tokens:
+    deepseek-v4-pro:
+      input: 0.435
+      output: 0.87
+    deepseek-v4-flash:
+      input: 0.14
+      output: 0.28

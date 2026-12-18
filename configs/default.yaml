@@ -1,0 +1,155 @@
+# FactorLLM-Benchmark unified config
+#
+# Tasks: Easy / Medium / Hard. Sampling fallbacks live in `generation`;
+# per-model blocks overlay official recommended parameters.
+#
+# User-specific values are NOT hard-coded here. Any string may reference an
+# environment variable (loaded from .env) with the syntax:
+#     ${VAR}            -> value of VAR (empty when unset)
+#     ${VAR:-default}   -> value of VAR, or `default` when VAR is unset/empty
+# Example:
+#     model_path: ${FACTORLLM_MODEL_ROOT:-open_source_models}/qwen3.8-27b
+# Relative paths are resolved against the project root.
+
+
+# Models to evaluate (override with CLI --models)
+models:
+  - deepseek-v4-pro
+  - qwen-3.8-max
+  - kimi-k3
+
+# Hard stage-2: LLM-as-judge (must be an alias defined under `llm:`)
+judge_model: ${FACTORLLM_JUDGE_MODEL:-deepseek-v4-pro}
+
+# Pipeline-wide generation fallbacks (model blocks override these)
+generation:
+  save_interval: 3
+  concurrency: 1             # model calls in flight; CLI --concurrency overrides
+  temperature: 0.6
+  enable_thinking: true
+  repetition_penalty: 1.05   # local transformers
+  frequency_penalty: 0.15    # OpenAI-compatible APIs
+  max_tokens: 16384
+
+# Per-model settings: backend=api|local
+#
+# api   : OpenAI-compatible endpoint. The key is read from the environment
+#         variable named by `api_key_env` (i.e. key = $<api_key_env>).
+#         Optional env overrides when api_key_env is set:
+#             <PREFIX>_BASE_URL  -> replaces `api_base`
+#             <PREFIX>_MODEL     -> replaces `model`
+#         where <PREFIX> is api_key_env without the trailing "_API_KEY",
+#         e.g. QWEN_API_KEY -> QWEN_BASE_URL / QWEN_MODEL.
+# local : weights loaded from `model_path` (relative to the project root, or
+#         absolute). Point FACTORLLM_MODEL_ROOT at your weights directory to
+#         avoid editing this file.
+llm:
+  deepseek-v4-pro:
+    backend: api
+    model: deepseek-v4-pro
+    api_base: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+    temperature: 1.0
+    max_tokens: 16384
+    extra_body:
+      thinking:
+        type: enabled
+
+  qwen-3.8-max:
+    backend: api
+    model: qwen3.8-max
+    # Override with QWEN_BASE_URL in .env if you use another endpoint/proxy.
+    api_base: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key_env: QWEN_API_KEY
+    # max effort answers can take longer than the 600 s default
+    timeout: 1800
+    # Max effort reasoning can run for tens of minutes; non-streamed requests
+    # often timed out, streamed ones return once the answer ends.
+    stream: true
+    extra_body:
+      enable_thinking: true
+      # Table 2 reports both "max" and "low". At max, 10 of 50 Hard answers looped
+      # in reasoning and ended without an answer; set "low" to rerun that row.
+      reasoning_effort: max
+
+  kimi-k3:
+    backend: api
+    # Bailian model ID (OpenAI-compatible); CLI alias remains kimi-k3
+    model: kimi/kimi-k3
+    api_base: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key_env: KIMI_API_KEY
+    # Bailian locks sampling for kimi-k3; only 0.6 is accepted
+    temperature: 0.6
+    force_temperature: true
+    max_tokens: 16384
+    extra_body:
+      reasoning_effort: max
+
+  # --- Local models (backend: local) ---------------------------------------
+  # Weights are expected under ${FACTORLLM_MODEL_ROOT:-open_source_models}/<alias>.
+  # Download the base model with scripts/download_models.py, or point each
+  # `model_path` at your own checkpoint directory.
+  #
+  # Fine-tuned aliases: factorllm-<version>-<base>-<variant>. Each variant is
+  # trained on a random 200-example subset of one data source:
+  #   report  : query-CoT-answer data built from research reports
+  #   library : composition / generation data built from the factor library
+  #   distill : data distilled from a stronger model
+
+  # Base model (Qwen/Qwen3.8-27B)
+  qwen3.8-27b:
+    backend: local
+    model_path: ${FACTORLLM_MODEL_ROOT:-open_source_models}/qwen3.8-27b
+    max_new_tokens: 16384
+    enable_thinking: true
+    temperature: 1.0
+    top_p: 0.95
+    top_k: 20
+
+  factorllm-1.0-qwen3.8-27b-report:
+    backend: local
+    model_path: ${FACTORLLM_MODEL_ROOT:-open_source_models}/factorllm-1.0-qwen3.8-27b-report
+    max_new_tokens: 16384
+    enable_thinking: true
+    temperature: 1.0
+    top_p: 0.95
+    top_k: 20
+
+  factorllm-1.0-qwen3.8-27b-library:
+    backend: local
+    model_path: ${FACTORLLM_MODEL_ROOT:-open_source_models}/factorllm-1.0-qwen3.8-27b-library
+    max_new_tokens: 16384
+    enable_thinking: true
+    temperature: 1.0
+    top_p: 0.95
+    top_k: 20
+
+  factorllm-1.0-qwen3.8-27b-distill:
+    backend: local
+    model_path: ${FACTORLLM_MODEL_ROOT:-open_source_models}/factorllm-1.0-qwen3.8-27b-distill
+    max_new_tokens: 16384
+    enable_thinking: true
+    temperature: 1.0
+    top_p: 0.95
+    top_k: 20
+
+  # Shared API defaults (used only when a model omits a field)
+  max_retries: 3
+  timeout: 600
+  max_tokens: 16384
+
+easy:
+  delay: 1.0
+
+medium:
+  delay: 1.0
+
+paths:
+  easy_data: data/easy.jsonl
+  medium_data: data/medium.jsonl
+  hard_data: data/hard.jsonl
+  output_dir: outputs
+  cache_dir: data/cache
+  log_dir: logs
+  open_source_models_dir: open_source_models
+  backtest_config: configs/backtest.yaml
